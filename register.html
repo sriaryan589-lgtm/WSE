@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Create Account 🚀</h2>
+
+<input id="u" placeholder="Username">
+<input id="p" type="password" placeholder="Password">
+<input id="s" placeholder="Security Answer">
+
+<button onclick="register()">Register</button>
+
+<button onclick="goLogin()" style="background:#888;">Back to Login</button>
+
+</div>
+
+<script>
+
+function register(){
+fetch("http://localhost:5000/api/auth/register",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+username:u.value,
+password:p.value,
+securityAnswer:s.value
+})
+})
+.then(r=>r.json())
+.then(d=>{
+alert(d.success?"Registered Successfully":"User Exists");
+});
+}
+
+function goLogin(){
+window.location="login.html";
+}
+
+</script>
+
+</body>
+</html>

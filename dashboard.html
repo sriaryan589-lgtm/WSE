@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="box">
+
+<div class="card">
+  <h2>👋 Welcome <span id="user"></span></h2>
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <h3>Create Ticket</h3>
+
+    <input id="title" placeholder="Title">
+    <textarea id="desc" placeholder="Description"></textarea>
+
+    <select id="priority">
+      <option value="1">🔥 High</option>
+      <option value="2">⚡ Medium</option>
+      <option value="3">🟢 Low</option>
+    </select>
+
+    <input type="file" id="file">
+
+    <button onclick="save()">Create</button>
+  </div>
+
+  <div class="card">
+    <h3>Status Chart</h3>
+    <canvas id="status"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Priority Chart</h3>
+    <canvas id="priorityChart"></canvas>
+  </div>
+
+</div>
+
+<div class="card">
+  <h3>My Tickets</h3>
+  <div id="list"></div>
+</div>
+
+</div>
+
+<script>
+
+const user = localStorage.getItem("user");
+document.getElementById("user").innerText = user;
+
+let s,p;
+
+function save(){
+const f=new FormData();
+f.append("title",title.value);
+f.append("description",desc.value);
+f.append("priority",priority.value);
+f.append("createdBy",user);
+if(file.files[0]) f.append("screenshot",file.files[0]);
+
+fetch("http://localhost:5000/api/tickets",{method:"POST",body:f})
+.then(()=>load());
+}
+
+function load(){
+fetch("http://localhost:5000/api/tickets")
+.then(r=>r.json())
+.then(d=>{
+
+const my=d.filter(t=>t.createdBy===user);
+
+render(my);
+
+let html="";
+
+my.forEach(t=>{
+html+=`
+<div class="ticket">
+<h3>${t.title}</h3>
+<p>${t.description}</p>
+<p>Status: ${t.status}</p>
+${t.screenshot?`<img src="http://localhost:5000/uploads/${t.screenshot}" width="100">`:""}
+</div>`;
+});
+
+list.innerHTML=html;
+
+});
+}
+
+function render(d){
+
+let o=d.filter(t=>t.status==="Open").length;
+let pr=d.filter(t=>t.status==="In Progress").length;
+let c=d.filter(t=>t.status==="Closed").length;
+
+let h=d.filter(t=>t.priority==1).length;
+let m=d.filter(t=>t.priority==2).length;
+let l=d.filter(t=>t.priority==3).length;
+
+if(s) s.destroy();
+if(p) p.destroy();
+
+s=new Chart(status,{type:"doughnut",data:{labels:["Open","Progress","Closed"],datasets:[{data:[o,pr,c]}]}});
+
+p=new Chart(priorityChart,{type:"bar",data:{labels:["High","Med","Low"],datasets:[{data:[h,m,l]}]}});
+
+}
+
+load();
+
+</script>
+
+</body>
+</html>

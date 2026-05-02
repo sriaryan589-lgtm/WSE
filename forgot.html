@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Forgot Password</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Reset Password</h2>
+
+<input id="u" placeholder="Username">
+<input id="s" placeholder="Security Answer">
+
+<button onclick="verify()">Verify</button>
+
+<hr>
+
+<div id="resetBox" style="display:none;">
+  <input id="np" type="password" placeholder="New Password">
+  <button onclick="resetPass()">Reset Password</button>
+</div>
+
+<p id="msg"></p>
+
+</div>
+
+<script>
+
+function verify(){
+
+fetch("http://localhost:5000/api/auth/verify-user",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+username:u.value,
+securityAnswer:s.value
+})
+})
+.then(r=>r.json())
+.then(d=>{
+
+if(!d.success){
+  msg.innerText = "Wrong details";
+  return;
+}
+
+msg.innerText = "Verified!";
+resetBox.style.display="block";
+
+});
+
+}
+
+function resetPass(){
+
+fetch("http://localhost:5000/api/auth/reset-password",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+username:u.value,
+newPassword:np.value
+})
+})
+.then(r=>r.json())
+.then(d=>{
+msg.innerText = "Password Updated!";
+});
+
+}
+
+</script>
+
+</body>
+</html>

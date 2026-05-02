@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="box">
+
+  <div class="card" style="max-width:400px;margin:auto;">
+    <h2>🔐 Issue Tracker</h2>
+    <p style="opacity:0.7">Login to continue</p>
+
+    <input id="u" placeholder="Username">
+    <input id="p" type="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+    <button onclick="goReg()" style="background:#555;margin-top:10px;">Create Account</button>
+    <button onclick="forgot()" style="background:#ff4d4d;margin-top:10px;">Forgot Password</button>
+  </div>
+
+</div>
+
+<script>
+
+function login(){
+fetch("http://localhost:5000/api/auth/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({username:u.value,password:p.value})
+})
+.then(r=>r.json())
+.then(d=>{
+if(!d.success) return alert("Invalid login");
+
+localStorage.setItem("user",u.value);
+localStorage.setItem("role",d.role);
+
+window.location = d.role==="admin"?"admin.html":"dashboard.html";
+});
+}
+
+function goReg(){
+window.location="register.html";
+}
+
+function forgot(){
+window.location="forgot.html";
+}
+
+</script>
+
+</body>
+</html>
